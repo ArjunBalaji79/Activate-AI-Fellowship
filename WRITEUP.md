@@ -1,29 +1,41 @@
-# Write-up (for the form)
+# Write-up
 
-This is the 300-word submission for the "Short Write-up" field. Paste this directly.
+The 300-word submission for the "Short Write-up" field. Paste the section
+below directly.
 
 ---
 
 **What I built**
 
-Latent Tourism — a travel app for the embedding space. You enter an origin word and a destination word. The app routes you through eight stops in semantic space, rendered as an airline-style map, with each stop annotated by an LLM explaining why it sits on the path.
+Latent Tourism — a travel app for the embedding space (live at
+latent-tourism.vercel.app). You name two words; it routes you through eight
+stops in semantic space, drawn as a glowing airline map over a star-field of
+10,000 words, each stop annotated by Claude with one line on why it sits where
+it does.
 
-**Why this and not something else**
+**Why**
 
-People who work with embedding models think about the space constantly but as a mathematical object. I wanted to make it walkable. The framing as a travel app — not a "visualizer," not a "tool" — does most of the work; the rest is taste in the curves and the typography. The category I deliberately avoided: anything that looks like an obvious LLM wrapper. The reviewers will see fifty of those.
+People who work with embeddings think about the space constantly, but as a
+mathematical object. I wanted to make it walkable — a place, not a plot. The
+framing as a *travel app* does the work; it is not a "visualizer." The category
+I deliberately avoided is the obvious LLM wrapper: here the model only writes
+the captions, and the structure comes entirely from the algorithm.
 
-**Smallest version that's still interesting**
-
-I cut everything that wasn't the core walk. No accounts, no sub-neighborhood exploration, no multi-class journeys, no comparison views. One feature: book a journey, see a map. The constraints that mattered: ~10K vocabulary (small enough to ship as a static artifact, large enough for non-trivial paths), 8 stops (long enough to bend, short enough to read), one annotation call (cached aggressively).
+The taste lives in three decisions. Routing on `cosine × vividness`, so paths
+bend through interesting territory instead of the generic middle. A diversity
+gate, so a route is eight real places and not `suffer / suffering / suffered`.
+And projecting each journey into its own frame, so the route reads as a clean
+arc rather than a UMAP tangle.
 
 **With another 10 hours**
 
-Detour generation through high-vividness sub-neighborhoods. A "stay here" mode that turns any stop into its own sub-map. Comparison journeys across different embedding models — `kendo → regret` reads differently in `all-mpnet-base-v2` than in `text-embedding-3-large`, and showing the diff would be interesting. A weekly curated route, shipped by email.
+Detours — branch lines into vivid sub-neighborhoods. A "stay here" mode that
+turns any stop into its own map. And comparison journeys: the same route
+computed across two embedding models, where the disagreement is the point.
 
 **What I cut**
 
-3D visualization (cool, distracting). User accounts. A "favorite journeys" feature. Multilingual vocab. Custom journey lengths. Server-side embedding (the static-artifact approach is faster and simpler). Anything that required a vector DB.
-
----
-
-Word count: 298.
+3D (a tech demo pretending to be a feature). Accounts — the URL is the saved
+journey. A vector database — 10,000 words fit in a Float32Array. Runtime
+embedding, multilingual vocab, adjustable journey length. Each was a good idea;
+none made the v1 better, only bigger.
