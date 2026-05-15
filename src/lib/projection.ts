@@ -121,9 +121,6 @@ export function projectJourney(
   // route legible. The *bend* stays real: y is the genuine off-axis stray,
   // scaled to a fixed, tasteful arc height so every route reads consistently.
   const n = rawStops.length;
-  const alongs = rawStops.map((p) => p[0]);
-  const minAlong = Math.min(...alongs);
-  const alongSpan = Math.max(...alongs) - minAlong || 1;
 
   // Both endpoints project to ortho 0 (the origin is the reference point, and
   // axisY is orthogonal to the origin→destination axis the destination lies
@@ -139,10 +136,29 @@ export function projectJourney(
   const BEND = 0.42;
   const toY = (ortho: number) => 0.5 + (BEND * ortho) / (2 * maxAbsOrtho);
 
+  // The star-field is spread by its own robust extent (3rd–97th percentile of
+  // the background's projected coordinates) so it fills the frame instead of
+  // collapsing into a clump — most of the vocabulary projects to a small dense
+  // region on any given pair of axes. The route is drawn on top in its own
+  // fit: the field is the ground, the route the figure.
+  const bgXsSorted = rawBg.map((p) => p[0]).sort((a, b) => a - b);
+  const bgYsSorted = rawBg.map((p) => p[1]).sort((a, b) => a - b);
+  const percentile = (sorted: number[], q: number): number =>
+    sorted.length === 0
+      ? 0
+      : sorted[
+          Math.min(sorted.length - 1, Math.max(0, Math.round(q * (sorted.length - 1))))
+        ];
+  const bgX0 = percentile(bgXsSorted, 0.03);
+  const bgY0 = percentile(bgYsSorted, 0.03);
+  const bgXSpan = percentile(bgXsSorted, 0.97) - bgX0 || 1;
+  const bgYSpan = percentile(bgYsSorted, 0.97) - bgY0 || 1;
+
   return {
     stops: rawStops.map((p, i) => [i / (n - 1), toY(p[1])] as Point),
     background: rawBg.map(
-      (p) => [(p[0] - minAlong) / alongSpan, toY(p[1])] as Point,
+      (p) =>
+        [(p[0] - bgX0) / bgXSpan, (p[1] - bgY0) / bgYSpan] as Point,
     ),
   };
 }

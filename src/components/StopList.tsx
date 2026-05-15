@@ -85,20 +85,20 @@ function StopCard({
         onClick={onSelect}
         className={`flex w-full gap-4 border-l-2 px-5 py-5 text-left transition-colors duration-150 ${
           isActive
-            ? "border-accent bg-accent-soft/35"
-            : "border-transparent hover:bg-paper-2"
+            ? "border-glow bg-glow/[0.07]"
+            : "border-transparent hover:bg-white/[0.03]"
         }`}
       >
         {/* Itinerary spine: ordinal + node. */}
         <div className="flex w-7 shrink-0 flex-col items-center">
-          <span className="label tnum !tracking-normal text-ink-muted">
+          <span className="label tnum !tracking-normal">
             {String(ordinal + 1).padStart(2, "0")}
           </span>
           <span
             className={`mt-2 inline-block rounded-full ${
               isEndpoint
-                ? "h-2.5 w-2.5 bg-accent"
-                : "h-2 w-2 border border-accent bg-paper"
+                ? "h-2.5 w-2.5 bg-glow"
+                : "h-2 w-2 border border-glow bg-space-raised"
             }`}
           />
         </div>
@@ -107,7 +107,7 @@ function StopCard({
           <div className="flex items-baseline gap-2">
             <span
               className={`word-mono text-lg ${
-                isActive ? "text-accent" : "text-ink"
+                isActive ? "text-glow" : "text-ink-bright"
               }`}
             >
               {stop.word}
@@ -123,14 +123,14 @@ function StopCard({
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
-                className="text-[0.9375rem] leading-relaxed text-ink-muted"
+                className="text-[0.9375rem] leading-relaxed text-ink-dim"
               >
                 {annotation}
               </motion.p>
             ) : status === "loading" ? (
               <AnnotationSkeleton />
             ) : (
-              <p className="text-[0.9375rem] leading-relaxed text-ink-muted/55">
+              <p className="text-[0.9375rem] leading-relaxed text-ink-dim/60">
                 A stop on the way — its note didn&rsquo;t come through. The
                 route stands without it.
               </p>
@@ -146,8 +146,8 @@ function StopCard({
 function AnnotationSkeleton() {
   return (
     <div className="flex animate-pulse flex-col gap-2 pt-1">
-      <span className="h-2 w-full rounded-full bg-rule" />
-      <span className="h-2 w-3/5 rounded-full bg-rule" />
+      <span className="h-2 w-full rounded-full bg-rule-dark" />
+      <span className="h-2 w-3/5 rounded-full bg-rule-dark" />
     </div>
   );
 }

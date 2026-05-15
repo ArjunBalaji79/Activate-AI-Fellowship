@@ -12,6 +12,17 @@
   --color-accent: #C24A1E;       /* warm coral / signal flag red */
   --color-accent-soft: #F2D4C6;
 
+  /* Dark "space" stage — the journey map. The landing is a lit travel agency
+     on paper; booking a journey descends you into this. The loading screen is
+     the threshold between the two. */
+  --color-space: #131210;        /* deep warm near-black — the map ground */
+  --color-space-raised: #1E1B16; /* top bar, itinerary cards */
+  --color-star: #FBFAF6;         /* the vocabulary scatter */
+  --color-ink-bright: #ECEAE1;   /* primary text on the dark stage */
+  --color-ink-dim: #948F84;      /* secondary text on the dark stage */
+  --color-rule-dark: #34302A;    /* hairlines on the dark stage */
+  --color-glow: #EC6F3E;         /* the route — coral, brightened to glow */
+
   /* Type. Display serif for the title, grotesque for body, mono for labels.
      The three families are self-hosted via next/font (see app/layout.tsx),
      which exposes each one as a CSS variable. */
@@ -47,6 +58,11 @@ html, body {
   text-transform: uppercase;
   font-weight: 500;
   color: var(--color-ink-muted);
+}
+
+/* On the dark journey stage, tracked labels lift to the dim ink. */
+.dark-stage .label {
+  color: var(--color-ink-dim);
 }
 
 /* Mono labels for word stops on the map. */

@@ -61,20 +61,22 @@ export default async function JourneyPage({ params }: RouteParams) {
 
 function MalformedRoute() {
   return (
-    <main className="map-paper relative flex min-h-screen items-center justify-center px-6">
-      <div className="relative max-w-md text-center">
+    <main className="dark-stage flex min-h-screen items-center justify-center bg-space px-6">
+      <div className="max-w-md text-center">
         <p className="label">Unreadable ticket</p>
-        <h1 className="font-display mt-4 text-3xl text-ink">
+        <h1 className="font-display mt-4 text-3xl text-ink-bright">
           That route doesn&rsquo;t parse.
         </h1>
-        <p className="mt-3 text-ink-muted">
+        <p className="mt-3 text-ink-dim">
           A journey link looks like{" "}
-          <span className="word-mono text-ink">/journey/kendo-to-regret</span>.
-          Book a new one from the start.
+          <span className="word-mono text-ink-bright">
+            /journey/kendo-to-regret
+          </span>
+          . Book a new one from the start.
         </p>
         <Link
           href="/"
-          className="mt-7 inline-block bg-accent px-6 py-3 text-sm font-medium text-paper transition-transform duration-100 hover:-translate-y-px"
+          className="mt-7 inline-block bg-glow px-6 py-3 text-sm font-medium text-space transition-transform duration-100 hover:-translate-y-px"
         >
           Start a new journey
         </Link>

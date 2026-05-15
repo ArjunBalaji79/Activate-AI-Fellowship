@@ -9,13 +9,13 @@ import { projectJourney, type Point } from "@/lib/projection";
 import type { Journey } from "@/lib/types";
 
 import { LoadingState } from "./LoadingState";
-import { RouteMap } from "./RouteMap";
+import { RouteMap, type BgPoint } from "./RouteMap";
 import { StopList, type AnnotationStatus } from "./StopList";
 
 /** The loading state holds at least this long — it earns the journey. */
 const MIN_LOADING_MS = 2600;
-/** Roughly how many background dots to scatter behind the route. */
-const BG_SAMPLE = 640;
+/** How many vocabulary words to scatter as the star-field (before clipping). */
+const BG_SAMPLE = 3600;
 
 type Phase = "loading" | "ready" | "error";
 
@@ -30,7 +30,7 @@ export function JourneyView({ origin, destination }: JourneyViewProps) {
   const [phase, setPhase] = useState<Phase>("loading");
   const [journey, setJourney] = useState<Journey | null>(null);
   const [stopXY, setStopXY] = useState<Point[]>([]);
-  const [bgXY, setBgXY] = useState<Point[]>([]);
+  const [bg, setBg] = useState<BgPoint[]>([]);
   const [annotations, setAnnotations] = useState<Array<string | null>>([]);
   const [annotationStatus, setAnnotationStatus] =
     useState<AnnotationStatus>("loading");
@@ -58,7 +58,7 @@ export function JourneyView({ origin, destination }: JourneyViewProps) {
         }
 
         // Evenly sample background words, then project the whole journey —
-        // stops and scatter — into the route's own 2D frame.
+        // stops and star-field — into the route's own 2D frame.
         const stride = Math.max(1, Math.floor(data.vocab.length / BG_SAMPLE));
         const bgIndices: number[] = [];
         for (let i = 0; i < data.vocab.length; i += stride) {
@@ -69,13 +69,17 @@ export function JourneyView({ origin, destination }: JourneyViewProps) {
           computed.stops.map((s) => s.index),
           bgIndices,
         );
+        const bgPoints: BgPoint[] = projection.background.map((xy, k) => ({
+          xy,
+          word: data.vocab[bgIndices[k]],
+        }));
 
         const wait = Math.max(0, MIN_LOADING_MS - (Date.now() - started));
         window.setTimeout(() => {
           if (cancelled) return;
           setJourney(computed);
           setStopXY(projection.stops);
-          setBgXY(projection.background);
+          setBg(bgPoints);
           setAnnotations(new Array(computed.stops.length).fill(null));
           setPhase("ready");
         }, wait);
@@ -181,36 +185,38 @@ export function JourneyView({ origin, destination }: JourneyViewProps) {
   const last = journey.stops.length - 1;
 
   return (
-    <main className="flex flex-col bg-paper lg:h-screen lg:overflow-hidden">
-      <header className="flex items-center justify-between border-b border-rule px-6 py-4">
+    <main className="dark-stage flex flex-col bg-space lg:h-screen lg:overflow-hidden">
+      <header className="flex items-center justify-between border-b border-rule-dark px-6 py-4">
         <div className="flex items-baseline gap-3">
-          <span className="word-mono text-base text-ink">
+          <span className="word-mono text-base text-ink-bright">
             {journey.origin}
           </span>
-          <span className="text-accent" aria-hidden>
+          <span className="text-glow" aria-hidden>
             →
           </span>
-          <span className="word-mono text-base text-ink">
+          <span className="word-mono text-base text-ink-bright">
             {journey.destination}
           </span>
         </div>
         <Link
           href="/"
-          className="label transition-colors hover:text-accent"
+          className="label text-ink-dim transition-colors hover:text-glow"
         >
           New journey
         </Link>
       </header>
 
       {journey.fallback && (
-        <div className="border-b border-rule bg-paper-2 px-6 py-2.5">
-          <p className="text-sm text-ink-muted">
+        <div className="border-b border-rule-dark bg-space-raised px-6 py-2.5">
+          <p className="text-sm text-ink-dim">
             {journey.fallback.map((f, i) => (
               <span key={f.requested}>
                 {i > 0 && " · "}
                 <span className="word-mono">{f.requested}</span> isn&rsquo;t on
                 the map — routing from{" "}
-                <span className="word-mono text-ink">{f.resolvedTo}</span>{" "}
+                <span className="word-mono text-ink-bright">
+                  {f.resolvedTo}
+                </span>{" "}
                 instead
               </span>
             ))}
@@ -219,17 +225,17 @@ export function JourneyView({ origin, destination }: JourneyViewProps) {
       )}
 
       <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row">
-        <section className="flex h-[58vh] min-h-[360px] flex-1 items-center justify-center p-4 lg:h-auto lg:p-8">
+        <section className="flex h-[58vh] min-h-[360px] flex-1 items-center justify-center bg-space p-3 lg:h-auto lg:p-6">
           <RouteMap
             stops={journey.stops}
             stopXY={stopXY}
-            bgXY={bgXY}
+            bg={bg}
             activeIndex={activeIndex}
             onSelectStop={setActiveIndex}
           />
         </section>
 
-        <aside className="border-t border-rule lg:w-[400px] lg:shrink-0 lg:overflow-y-auto lg:border-l lg:border-t-0">
+        <aside className="border-t border-rule-dark bg-space-raised lg:w-[404px] lg:shrink-0 lg:overflow-y-auto lg:border-l lg:border-t-0">
           <div className="px-5 pb-2 pt-6">
             <p className="label">The itinerary — {last + 1} stops</p>
           </div>
@@ -248,16 +254,16 @@ export function JourneyView({ origin, destination }: JourneyViewProps) {
 
 function JourneyError({ message }: { message: string }) {
   return (
-    <main className="map-paper relative flex min-h-screen items-center justify-center px-6">
-      <div className="relative max-w-md text-center">
+    <main className="dark-stage flex min-h-screen items-center justify-center bg-space px-6">
+      <div className="max-w-md text-center">
         <p className="label">No route</p>
-        <h1 className="font-display mt-4 text-3xl text-ink">
+        <h1 className="font-display mt-4 text-3xl text-ink-bright">
           This journey didn&rsquo;t plot.
         </h1>
-        <p className="mt-3 text-ink-muted">{message}</p>
+        <p className="mt-3 text-ink-dim">{message}</p>
         <Link
           href="/"
-          className="mt-7 inline-block bg-accent px-6 py-3 text-sm font-medium text-paper transition-transform duration-100 hover:-translate-y-px"
+          className="mt-7 inline-block bg-glow px-6 py-3 text-sm font-medium text-space transition-transform duration-100 hover:-translate-y-px"
         >
           Start a new journey
         </Link>

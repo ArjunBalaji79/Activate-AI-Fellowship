@@ -30,13 +30,13 @@ export function LoadingState({ originLabel }: { originLabel?: string }) {
   }, []);
 
   return (
-    <main className="map-paper relative flex min-h-screen items-center justify-center px-6">
+    <main className="dark-stage relative flex min-h-screen items-center justify-center bg-space px-6">
       <div className="relative flex w-full max-w-md flex-col items-center">
         {originLabel && (
           <p className="label mb-8 text-center">{originLabel}</p>
         )}
 
-        <div className="flex h-7 items-center justify-center overflow-hidden">
+        <div className="flex h-8 items-center justify-center overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.p
               key={phraseIndex}
@@ -44,7 +44,7 @@ export function LoadingState({ originLabel }: { originLabel?: string }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.35 }}
-              className="font-display text-xl text-ink"
+              className="font-display text-xl text-ink-bright"
             >
               {PHRASES[phraseIndex]}
             </motion.p>
@@ -52,9 +52,9 @@ export function LoadingState({ originLabel }: { originLabel?: string }) {
         </div>
 
         {/* Progress: a single thin rule that fills as the artifacts load. */}
-        <div className="mt-7 h-px w-48 overflow-hidden bg-rule">
+        <div className="mt-7 h-px w-48 overflow-hidden bg-rule-dark">
           <motion.div
-            className="h-full bg-accent"
+            className="h-full bg-glow"
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
             transition={{ duration: 3.2, ease: [0.4, 0, 0.1, 1] }}
